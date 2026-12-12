@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#060a1c" />
+    <meta name="color-scheme" content="dark" />
+    <title>Emberlight — The Lantern Keeper's Maze</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-screen="title">
+    <canvas id="maze" role="img" aria-label="The lantern keeper's maze"></canvas>
+
+    <div id="hud" class="hud" hidden>
+      <header class="hud-top">
+        <div class="brand-block">
+          <span class="brand-mark" aria-hidden="true"><i></i></span>
+          <span class="brand-copy">
+            <span class="brand-title">EMBERLIGHT</span>
+            <span class="brand-sub">THE LANTERN KEEPER'S MAZE</span>
+          </span>
+        </div>
+
+        <div class="run-meta" aria-label="Current run">
+          <span id="stat-difficulty" class="run-difficulty">WANDERER</span>
+          <span class="run-sep" aria-hidden="true">·</span>
+          <span class="run-level">LEVEL <b id="stat-level">1</b></span>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <span class="stat-label">Time</span>
+            <span id="stat-time" class="stat-value">00:00.0</span>
+          </div>
+          <div class="stat">
+            <span class="stat-label">Steps</span>
+            <span id="stat-steps" class="stat-value">0</span>
+          </div>
+          <div class="stat stat-wide">
+            <span class="stat-label">Ember shards</span>
+            <span class="stat-value"><b id="stat-shards">0 / 3</b><span id="shard-pips" class="shard-pips" aria-hidden="true"></span></span>
+          </div>
+        </div>
+
+        <div class="controls">
+          <button type="button" class="icon-btn js-pause" aria-label="Pause game" title="Pause (P)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5.5v13M15.5 5.5v13" /></svg>
+          </button>
+          <button type="button" class="icon-btn js-restart" aria-label="Restart maze" title="Restart (R)">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5M19 4v5h-5" /></svg>
+          </button>
+          <button type="button" class="icon-btn js-mute" aria-label="Mute sound" aria-pressed="false" title="Mute (M)">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path class="speaker" d="M4 9.5h3.2L12 5.6v12.8L7.2 14.5H4z" />
+              <path class="waves" d="M15.2 9a4.4 4.4 0 0 1 0 6M17.8 6.7a8 8 0 0 1 0 10.6" />
+              <path class="slash" d="M15.5 9.5l5 5M20.5 9.5l-5 5" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <aside class="minimap-panel" aria-label="Minimap">
+        <div class="minimap-head">
+          <span class="minimap-title">MAP</span>
+          <span id="map-percent" class="minimap-percent">0% mapped</span>
+        </div>
+        <canvas id="minimap" width="184" height="122" aria-label="Explored map, player, exit and shards"></canvas>
+      </aside>
+
+      <div class="objective-panel">
+        <span class="objective-sigil" aria-hidden="true">✦</span>
+        <span class="objective-copy" aria-live="polite">
+          <strong id="objective-title">3 ember shards remain</strong>
+          <span id="objective-body">Search the dead ends for shards</span>
+        </span>
+      </div>
+
+      <div class="controls-legend" aria-hidden="true">
+        <span><kbd>WASD</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>←</kbd><kbd>→</kbd> move</span>
+        <span><kbd>click</kbd> travel</span>
+        <span><kbd>P</kbd> pause</span>
+        <span><kbd>M</kbd> sound</span>
+      </div>
+    </div>
+
+    <section id="screen-title" class="screen title-screen" hidden aria-labelledby="game-title">
+      <main class="title-frame">
+        <header class="title-hero">
+          <p class="eyebrow"><span class="rule" aria-hidden="true"></span>A NIGHTFALL PUZZLE<span class="rule" aria-hidden="true"></span></p>
+          <h1 id="game-title"><span class="flame-mark" aria-hidden="true">✦</span>EMBERLIGHT</h1>
+          <p class="subtitle">The Lantern Keeper's Maze</p>
+          <p class="lede">
+            The old gate has gone dark. Carry your lantern through the stone garden,
+            gather the lost ember shards, and wake the way out.
+          </p>
+        </header>
+
+        <div class="difficulty-grid" role="group" aria-label="Choose a difficulty">
+          <button type="button" class="difficulty-card" data-difficulty="sprout" aria-label="Begin Sprout difficulty, 15 by 11 cells">
+            <span class="card-rune" aria-hidden="true">I</span>
+            <span class="card-kicker">I · GENTLE</span>
+            <span class="card-name">Sprout</span>
+            <span class="card-size">15 × 11 cells</span>
+            <span class="card-desc">Wide paths and a short night. Learn the lantern's reach.</span>
+            <span class="card-best" data-best="sprout">BEST —</span>
+          </button>
+
+          <button type="button" class="difficulty-card featured" data-difficulty="wanderer" aria-label="Begin Wanderer difficulty, 21 by 15 cells">
+            <span class="card-badge">Begin here</span>
+            <span class="card-rune" aria-hidden="true">II</span>
+            <span class="card-kicker">II · STORIED</span>
+            <span class="card-name">Wanderer</span>
+            <span class="card-size">21 × 15 cells</span>
+            <span class="card-desc">Twisting halls, three hidden embers, and a gate that remembers.</span>
+            <span class="card-best" data-best="wanderer">BEST —</span>
+          </button>
+
+          <button type="button" class="difficulty-card" data-difficulty="labyrinth" aria-label="Begin Labyrinth difficulty, 31 by 21 cells">
+            <span class="card-rune" aria-hidden="true">III</span>
+            <span class="card-kicker">III · FEARSOME</span>
+            <span class="card-name">Labyrinth</span>
+            <span class="card-size">31 × 21 cells</span>
+            <span class="card-desc">The deep garden. Long halls and little mercy. Bring a steady flame.</span>
+            <span class="card-best" data-best="labyrinth">BEST —</span>
+          </button>
+        </div>
+
+        <div class="howto" aria-label="How to play">
+          <div class="howto-item"><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>Move</span></div>
+          <div class="howto-item"><span class="keys"><kbd>CLICK</kbd></span><span>Travel a path</span></div>
+          <div class="howto-item"><span class="keys"><kbd>P</kbd></span><span>Pause</span></div>
+          <div class="howto-item"><span class="keys flame-key" aria-hidden="true">✦</span><span>3 shards wake the gate</span></div>
+        </div>
+
+        <p class="title-foot">Sound begins with your first step. Best times stay in this browser.</p>
+      </main>
+    </section>
+
+    <section id="screen-pause" class="screen pause-screen" hidden aria-labelledby="pause-title">
+      <div class="pause-card">
+        <span class="pause-rune" aria-hidden="true">✦</span>
+        <p class="eyebrow"><span class="rule" aria-hidden="true"></span>LANTERN RESTING<span class="rule" aria-hidden="true"></span></p>
+        <h2 id="pause-title">Paused</h2>
+        <p class="pause-copy">The maze keeps its secrets while you catch your breath.</p>
+        <div class="pause-actions">
+          <button type="button" class="btn btn-primary js-resume">Resume</button>
+          <button type="button" class="btn btn-ghost js-restart">Restart</button>
+          <button type="button" class="btn btn-ghost js-menu">Menu</button>
+        </div>
+        <p class="pause-hint">WASD / arrow keys · click the floor to walk · <kbd>P</kbd> to resume</p>
+      </div>
+    </section>
+
+    <section id="screen-win" class="screen win-screen" hidden aria-labelledby="win-title">
+      <div class="win-card">
+        <div class="win-halo" aria-hidden="true"></div>
+        <span class="win-rune" aria-hidden="true">✦</span>
+        <p class="eyebrow"><span class="rule" aria-hidden="true"></span>THE GATE OPENS<span class="rule" aria-hidden="true"></span></p>
+        <h2 id="win-title">Dawn found you</h2>
+        <div id="win-stars" class="win-stars" role="img" aria-label="3 of 3 stars"></div>
+        <p id="win-rating" class="win-rating">A perfect lantern run</p>
+
+        <div class="win-stats">
+          <div><span>Time</span><b id="win-time">00:00.0</b></div>
+          <div><span>Steps</span><b id="win-steps">0</b></div>
+          <div><span>Shards</span><b id="win-shards">3 / 3</b></div>
+        </div>
+
+        <div class="win-meta">
+          <span id="win-level">Wanderer · Level 1</span>
+          <span id="win-note">New best</span>
+        </div>
+
+        <div class="win-actions">
+          <button type="button" id="win-next" class="btn btn-primary">Next level <span aria-hidden="true">→</span></button>
+          <button type="button" class="btn btn-ghost js-menu">Menu</button>
+        </div>
+
+        <p class="win-foot">“The dark is only a place the light has not reached.”</p>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite">
+      <strong id="toast-title">The gate is sealed</strong>
+      <span id="toast-body">Find the ember shards.</span>
+    </div>
+
+    <div id="dpad" class="dpad" aria-label="Touch controls">
+      <button type="button" data-dir="up" aria-label="Move up">▲</button>
+      <button type="button" data-dir="left" aria-label="Move left">◀</button>
+      <button type="button" data-dir="down" aria-label="Move down">▼</button>
+      <button type="button" data-dir="right" aria-label="Move right">▶</button>
+    </div>
+
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
